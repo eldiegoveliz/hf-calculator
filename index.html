@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HF Simulator</title>
+  <link rel="icon" type="image-png" href="https://diegoveliz.xyz/logo-pag.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --text: #f5f5f5;
+      --text-soft: #a3a3a3;
+      --font-main: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --lime: #88ff00;
+      --red: #ff4f4f;
+      --border: #1a1a1a;
+      --surface: #0d0d0d;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { min-height: 100vh; display: flex; justify-content: center; }
+
+    .page-shell {
+      width: 100%;
+      max-width: 780px;
+      padding: 3.5rem 1.5rem 7rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header { margin-bottom: 3.5rem; text-align: center; }
+
+    .site-title {
+      font-size: 1.8rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .site-subtitle {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-top: 0.5rem;
+      line-height: 1.6;
+    }
+
+    .engine-tags {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .engine-tag {
+      font-size: 0.5rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid #222;
+      color: var(--text-soft);
+    }
+
+    /* Section labels */
+    .section-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      text-align: center;
+      margin: 3rem 0 1.25rem;
+      font-weight: 400;
+    }
+
+    .section-desc {
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      color: #333;
+      text-align: center;
+      margin: -0.75rem 0 1.25rem;
+    }
+
+    /* Param grid */
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 1rem;
+    }
+
+    .param-grid-wide {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+
+    .field label {
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .field input,
+    .field select {
+      background: var(--bg);
+      border: 1px solid #222;
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      padding: 0.45rem 0.55rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus { border-color: var(--lime); }
+
+    .field .hint {
+      font-size: 0.55rem;
+      color: #333;
+      letter-spacing: 0.04em;
+    }
+
+    .field select option { background: #111; }
+
+    /* Toggle field */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--lime);
+      cursor: pointer;
+    }
+
+    .toggle-row label {
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      cursor: pointer;
+    }
+
+    /* Ticker table */
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+
+    thead th {
+      font-size: 0.56rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      font-weight: 400;
+      padding: 0.5rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    tbody tr { border-bottom: 1px solid #0e0e0e; transition: background 0.1s; }
+    tbody tr:hover { background: #0a0a0a; }
+    tbody td { padding: 0.28rem 0.35rem; }
+
+    .cell-input {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      padding: 0.3rem 0.45rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .cell-input:focus { border-color: #222; background: #0a0a0a; }
+
+    .cell-input.ticker-input {
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      width: 85px;
+    }
+
+    .cell-input.target-input { width: 85px; color: var(--text-soft); }
+
+    .side-select {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      font-family: var(--font-main);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.45rem;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+    }
+
+    .side-select:focus { border-color: #222; }
+    .side-select.is-long  { color: var(--lime); }
+    .side-select.is-short { color: var(--red); }
+    .side-select option   { background: #111; color: var(--text); }
+
+    .btn-remove {
+      background: none;
+      border: none;
+      color: #2a2a2a;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0.2rem 0.5rem;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+
+    .btn-remove:hover { color: var(--red); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .btn {
+      font-family: var(--font-main);
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      border: 1px solid #222;
+      background: var(--bg);
+      color: var(--text-soft);
+      padding: 0.42rem 0.85rem;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn:hover { color: var(--text); border-color: #555; }
+    .btn-clear:hover { color: var(--red); border-color: var(--red); }
+
+    .row-count {
+      font-size: 0.56rem;
+      letter-spacing: 0.12em;
+      color: #333;
+      text-transform: uppercase;
+      margin-left: auto;
+    }
+
+    /* Submit */
+    .submit-bar {
+      margin-top: 3rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-submit {
+      border: 1px solid var(--text);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 0.72rem 2.4rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-submit:hover  { background: var(--text); color: var(--bg); }
+    .btn-submit:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .submit-note {
+      font-size: 0.58rem;
+      letter-spacing: 0.06em;
+      color: #333;
+    }
+
+    /* Loading */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5,5,5,0.95);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    #loading-overlay.active { display: flex; }
+
+    .loading-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .loading-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      margin-top: 0.5rem;
+    }
+
+    .loading-step {
+      font-size: 0.5rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #222;
+      transition: color 0.4s;
+    }
+
+    .loading-step.active { color: var(--text-soft); }
+
+    @keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background: #111;
+      border: 1px solid #222;
+      padding: 0.42rem 1.1rem;
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    hr { border: none; border-top: 1px solid #0e0e0e; margin: 0; }
+
+    /* Collapsible section */
+    .collapse-toggle {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .collapse-toggle::after {
+      content: ' ▾';
+      font-size: 0.6rem;
+      color: #333;
+    }
+
+    .collapse-toggle.collapsed::after { content: ' ▸'; }
+
+    .collapsible { transition: max-height 0.3s ease; overflow: hidden; }
+    .collapsible.hidden { max-height: 0 !important; }
+  </style>
+</head>
+<body>
+
+  <div id="loading-overlay">
+    <div class="loading-label">Procesando portafolio</div>
+    <div class="loading-steps">
+      <div class="loading-step" id="ls-1">Descargando datos</div>
+      <div class="loading-step" id="ls-2">Ledoit-Wolf covariance</div>
+      <div class="loading-step" id="ls-3">Black-Litterman + Mean Reversion</div>
+      <div class="loading-step" id="ls-4">CVXPY optimization</div>
+      <div class="loading-step" id="ls-5">PCA factor decomposition</div>
+      <div class="loading-step" id="ls-6">Walk-Forward backtest</div>
+      <div class="loading-step" id="ls-7">Generating report</div>
+    </div>
+  </div>
+
+  <div class="page-shell">
+
+    <header>
+      <div class="site-title">HF Simulator</div>
+      <div class="site-subtitle">Statistical Arbitrage · Factor-Based Investing · Market Neutral</div>
+      <div class="engine-tags">
+        <span class="engine-tag">Ledoit-Wolf</span>
+        <span class="engine-tag">CVXPY</span>
+        <span class="engine-tag">PCA Factors</span>
+        <span class="engine-tag">Walk-Forward</span>
+        <span class="engine-tag">Mean Reversion</span>
+      </div>
+    </header>
+
+    <form method="POST" action="/" id="mainForm">
+
+      <!-- SECTION 01 — Core Optimization -->
+      <p class="section-label">01 — Optimization Parameters</p>
+      <p class="section-desc">Core constraints for the CVXPY convex optimizer</p>
+
+      <div class="param-grid">
+        <div class="field">
+          <label>Beta Tolerance</label>
+          <input type="number" name="beta_tol" id="beta_tol" value="0.1" step="0.01" min="0" max="1">
+          <span class="hint">|β| máx del portafolio</span>
+        </div>
+        <div class="field">
+          <label>Max Long</label>
+          <input type="number" name="max_long" id="max_long" value="0.30" step="0.01" min="0" max="1">
+          <span class="hint">Peso máx long por ticker</span>
+        </div>
+        <div class="field">
+          <label>Max Short</label>
+          <input type="number" name="max_short" id="max_short" value="0.05" step="0.01" min="0" max="1">
+          <span class="hint">Peso máx short por ticker</span>
+        </div>
+        <div class="field">
+          <label>Tau (τ)</label>
+          <input type="number" name="tau" id="tau" value="0.20" step="0.01" min="0.01" max="1">
+          <span class="hint">Incertidumbre BL</span>
+        </div>
+        <div class="field">
+          <label>Rf Rate</label>
+          <input type="number" name="rf" id="rf" placeholder="Auto" step="0.001" min="0" max="1">
+          <span class="hint">Vacío → T-Bill auto</span>
+        </div>
+      </div>
+
+      <!-- SECTION 02 — Factor & Risk Control -->
+      <p class="section-label collapse-toggle" id="toggle-factors" onclick="toggleSection('factors')">02 — Factor & Risk Control</p>
+      <p class="section-desc">Sector neutrality, turnover penalty, transaction costs</p>
+
+      <div class="collapsible" id="section-factors">
+        <div class="param-grid param-grid-wide">
+          <div class="field">
+            <label>Leverage Target</label>
+            <input type="number" name="leverage_target" id="leverage_target" value="1.3" step="0.1" min="1.0" max="3.0">
+            <span class="hint">Gross exposure (ej: 1.3 = 130%)</span>
+          </div>
+          <div class="field">
+            <label>Sector Tolerance</label>
+            <input type="number" name="sector_tol" id="sector_tol" value="0.10" step="0.01" min="0" max="0.5">
+            <span class="hint">Net exp máx por sector</span>
+          </div>
+          <div class="field">
+            <label>Turnover Penalty</label>
+            <input type="number" name="turnover_penalty" id="turnover_penalty" value="0.001" step="0.0001" min="0" max="0.1">
+            <span class="hint">Penalidad por rebalanceo</span>
+          </div>
+          <div class="field">
+            <label>TCA (bps)</label>
+            <input type="number" name="tca_bps" id="tca_bps" value="15" step="1" min="0" max="100">
+            <span class="hint">Costo transacción por lado</span>
+          </div>
+          <div class="field">
+            <label>Walks (Backtest)</label>
+            <input type="number" name="n_walks" id="n_walks" value="4" step="1" min="1" max="12">
+            <span class="hint">Ventanas walk-forward</span>
+          </div>
+        </div>
+        <div style="margin-top: 1rem; display: flex; gap: 1.5rem; flex-wrap: wrap;">
+          <div class="toggle-row">
+            <input type="checkbox" name="run_backtest" id="run_backtest" checked>
+            <label for="run_backtest">Walk-Forward Backtest</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 03 — Portfolio -->
+      <p class="section-label">03 — Portfolio</p>
+      <p class="section-desc">Tickers, sides, target prices (BL views)</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:95px">Ticker</th>
+              <th style="width:85px">Side</th>
+              <th style="width:100px">Target Price</th>
+              <th style="width:30px"></th>
+            </tr>
+          </thead>
+          <tbody id="tickerBody"></tbody>
+        </table>
+      </div>
+
+      <hr>
+
+      <div class="toolbar">
+        <button type="button" class="btn" onclick="addRow()">+ Ticker</button>
+        <button type="button" class="btn btn-clear" onclick="clearAll()">Limpiar</button>
+        <span class="row-count" id="rowCount">0 tickers</span>
+      </div>
+
+      <div class="submit-bar">
+        <button type="submit" class="btn-submit" id="submitBtn">Generar Reporte</button>
+        <span class="submit-note">LW Cov → CVXPY → PCA → Walk-Forward | 20–60s según caché</span>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_ROWS = [
+      {ticker:'GOVZ',pos:'L',target:''},{ticker:'TIP',pos:'L',target:''},
+      {ticker:'XBI',pos:'S',target:''},{ticker:'PLTR',pos:'L',target:''},
+      {ticker:'TSLA',pos:'S',target:''},{ticker:'NVDA',pos:'S',target:''},
+      {ticker:'QCLS',pos:'L',target:''},{ticker:'BLNE',pos:'L',target:'7'},
+      {ticker:'ABVX',pos:'L',target:'290'},{ticker:'SRPT',pos:'L',target:'80'},
+      {ticker:'KOD',pos:'L',target:'38'},{ticker:'OCUL',pos:'L',target:'20'},
+      {ticker:'SPRB',pos:'L',target:'250'},{ticker:'QURE',pos:'L',target:'70'},
+      {ticker:'NKTR',pos:'L',target:'150'},{ticker:'SLNO',pos:'L',target:'100'},
+      {ticker:'SLV',pos:'L',target:''},{ticker:'GLD',pos:'L',target:''},
+      {ticker:'IONQ',pos:'S',target:'5'},{ticker:'RGTI',pos:'S',target:'2.5'},
+      {ticker:'QBTS',pos:'S',target:''},{ticker:'BTQ',pos:'S',target:''},
+      {ticker:'APO',pos:'S',target:'60'},{ticker:'RDDT',pos:'S',target:''},
+      {ticker:'KKR',pos:'S',target:'50'},{ticker:'OWL',pos:'S',target:'6'},
+      {ticker:'CAPR',pos:'S',target:'1'},{ticker:'ALDX',pos:'S',target:'1'},
+      {ticker:'SLS',pos:'S',target:'1'},
+    ];
+
+    const STORAGE_KEY = 'hf_portfolio_state_v2';
+    let rowId = 0;
+
+    function addRow(ticker='', pos='L', target='') {
+      const id = rowId++;
+      const tr = document.createElement('tr');
+      tr.id = `row-${id}`;
+      tr.innerHTML = `
+        <td><input class="cell-input ticker-input" type="text" name="ticker[]"
+             value="${ticker}" placeholder="AAPL" autocomplete="off"
+             oninput="this.value=this.value.toUpperCase()"></td>
+        <td><select class="side-select ${pos==='L'?'is-long':'is-short'}" name="position[]"
+             onchange="updateSideClass(this)">
+              <option value="L" ${pos==='L'?'selected':''}>Long</option>
+              <option value="S" ${pos==='S'?'selected':''}>Short</option>
+            </select></td>
+        <td><input class="cell-input target-input" type="number" name="target[]"
+             value="${target}" placeholder="—" step="0.01" min="0"></td>
+        <td><button type="button" class="btn-remove" onclick="removeRow('row-${id}')">×</button></td>`;
+      document.getElementById('tickerBody').appendChild(tr);
+      updateCount();
+    }
+
+    function removeRow(id) { document.getElementById(id)?.remove(); updateCount(); }
+
+    function updateSideClass(sel) {
+      sel.className = `side-select ${sel.value==='L'?'is-long':'is-short'}`;
+    }
+
+    function updateCount() {
+      const n = document.querySelectorAll('#tickerBody tr').length;
+      document.getElementById('rowCount').textContent = `${n} ticker${n!==1?'s':''}`;
+    }
+
+    function clearAll() {
+      if (!confirm('¿Borrar todos los tickers?')) return;
+      document.getElementById('tickerBody').innerHTML = '';
+      updateCount();
+    }
+
+    // Collapsible sections
+    function toggleSection(name) {
+      const sec = document.getElementById(`section-${name}`);
+      const tog = document.getElementById(`toggle-${name}`);
+      sec.classList.toggle('hidden');
+      tog.classList.toggle('collapsed');
+    }
+
+    function collectState() {
+      const rows = [];
+      document.querySelectorAll('#tickerBody tr').forEach(tr => {
+        const t   = tr.querySelector('[name="ticker[]"]').value.trim();
+        const p   = tr.querySelector('[name="position[]"]').value;
+        const tgt = tr.querySelector('[name="target[]"]').value.trim();
+        if (t) rows.push({ticker:t, pos:p, target:tgt});
+      });
+      return {
+        beta_tol: document.getElementById('beta_tol').value,
+        max_long: document.getElementById('max_long').value,
+        max_short: document.getElementById('max_short').value,
+        tau: document.getElementById('tau').value,
+        rf: document.getElementById('rf').value,
+        sector_tol: document.getElementById('sector_tol').value,
+        leverage_target: document.getElementById('leverage_target').value,
+        turnover_penalty: document.getElementById('turnover_penalty').value,
+        tca_bps: document.getElementById('tca_bps').value,
+        n_walks: document.getElementById('n_walks').value,
+        run_backtest: document.getElementById('run_backtest').checked,
+        rows
+      };
+    }
+
+    function loadState(s) {
+      if (!s) return;
+      const set = (id,v) => { if (v!=null && v!=='') document.getElementById(id).value = v; };
+      set('beta_tol',s.beta_tol); set('max_long',s.max_long);
+      set('max_short',s.max_short); set('tau',s.tau); set('rf',s.rf||'');
+      set('sector_tol',s.sector_tol); set('leverage_target',s.leverage_target);
+      set('turnover_penalty',s.turnover_penalty);
+      set('tca_bps',s.tca_bps); set('n_walks',s.n_walks);
+      if (s.run_backtest !== undefined) document.getElementById('run_backtest').checked = s.run_backtest;
+      (s.rows||[]).forEach(r => addRow(r.ticker, r.pos, r.target));
+    }
+
+    const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); } catch(e){} };
+    const load = () => { try { const r=localStorage.getItem(STORAGE_KEY); return r?JSON.parse(r):null; } catch(e){return null;} };
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // Loading step animation
+    function animateLoading() {
+      const steps = document.querySelectorAll('.loading-step');
+      let idx = 0;
+      const interval = setInterval(() => {
+        steps.forEach(s => s.classList.remove('active'));
+        if (idx < steps.length) {
+          steps[idx].classList.add('active');
+          idx++;
+        } else {
+          idx = 0;
+        }
+      }, 3500);
+      return interval;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const saved = load();
+      if (saved?.rows?.length > 0) { loadState(saved); toast('Estado restaurado'); }
+      else DEFAULT_ROWS.forEach(r => addRow(r.ticker, r.pos, r.target));
+
+      document.getElementById('mainForm').addEventListener('submit', e => {
+        const ok = [...document.querySelectorAll('[name="ticker[]"]')].some(i => i.value.trim());
+        if (!ok) { e.preventDefault(); toast('Agrega al menos un ticker'); return; }
+        save();
+        document.getElementById('loading-overlay').classList.add('active');
+        document.getElementById('submitBtn').disabled = true;
+        animateLoading();
+      });
+    });
+  </script>
+</body>
+</html>

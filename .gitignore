@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entorno virtual
+myenv/
+venv/
+env/
+
+# Bases de datos y archivos temporales (Cache y logs)
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Reportes generados (Si no quieres que se suban tus pruebas)
+portfolio_report_test.html
+
+# OS basura
+.DS_Store
+
+biotech_list_utf8.csv
+
+# LibreOffice / OpenOffice locks
+.~lock.*#
